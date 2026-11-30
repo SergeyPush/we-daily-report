@@ -1,6 +1,6 @@
 "use server";
 
-import { getLinkContext, saveReport } from "@/lib/reports";
+import { getLinkContext, isEditableDay, saveReport } from "@/lib/reports";
 import { reportSchema } from "@/lib/validation";
 
 export type ReportFormState = {
@@ -12,6 +12,8 @@ export type ReportFormState = {
   delivered?: boolean;
   // Правка без изменений текста: повторно в Telegram не отправляли
   unchanged?: boolean;
+  // Можно ли редактировать после отправки (нет — для опоздавшего отчёта за прошлый день)
+  canEdit?: boolean;
 };
 
 // Server Action формы отчёта (замена n8n Form Trigger + Telegram)
@@ -48,6 +50,7 @@ export async function submitReport(_prev: ReportFormState, formData: FormData): 
       status: "success",
       delivered,
       unchanged,
+      canEdit: isEditableDay(ctx.reportDate),
       values: { doneToday: parsed.data.doneToday, problems: parsed.data.problems ?? "" },
     };
   } catch (err) {

@@ -19,6 +19,11 @@ export type LinkContext = {
   editable: boolean;
 };
 
+// Отправленный отчёт можно править только в свой день (по Киеву)
+export function isEditableDay(reportDate: string, now = new Date()): boolean {
+  return zonedToday(now) <= reportDate;
+}
+
 /**
  * Находит ссылку по токену. null — ссылки нет или она истекла.
  * Правила: отчёт за день можно править до конца этого дня (Kyiv);
@@ -46,8 +51,7 @@ export async function getLinkContext(token: string): Promise<LinkContext | null>
     .where(and(eq(reports.reporterId, row.reporterId), eq(reports.reportDate, row.reportDate)))
     .limit(1);
 
-  const today = zonedToday();
-  const editable = report ? today <= row.reportDate : true;
+  const editable = report ? isEditableDay(row.reportDate) : true;
 
   return {
     token: row.token,

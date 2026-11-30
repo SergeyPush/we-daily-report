@@ -30,9 +30,14 @@ export function ReportForm({ token, initial, isEdit }: Props) {
             Звіт збережено, але Telegram зараз недоступний. Ми надішлемо його автоматично.
           </p>
         )}
-        <button type="button" className="btn-ghost mt-4" onClick={() => setEditing(true)}>
-          Редагувати
-        </button>
+        {state.canEdit ? (
+          <button type="button" className="btn-ghost mt-4" onClick={() => setEditing(true)}>
+            Редагувати
+          </button>
+        ) : (
+          // Опоздавший отчёт за прошлый день: править уже нельзя
+          <p className="mt-2 text-sm text-muted">Звіт за минулий день — редагування закрито.</p>
+        )}
       </div>
     );
   }

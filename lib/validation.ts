@@ -22,3 +22,11 @@ export const reporterSchema = z.object({
 });
 
 export type ReportInput = z.infer<typeof reportSchema>;
+
+type ReportText = { doneToday: string; problems: string | null };
+
+// Совпадает ли новый текст отчёта с сохранённым (пустые «проблемы» = null).
+// Используется, чтобы не слать в Telegram повторное «Оновлено» без изменений.
+export function isSameReport(prev: ReportText, next: ReportText): boolean {
+  return prev.doneToday === next.doneToday && (prev.problems || null) === (next.problems || null);
+}

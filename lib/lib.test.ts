@@ -3,7 +3,7 @@ import { escapeHtml } from "./html";
 import { linksMessage, reportMessage } from "./messages";
 import { createSessionValue, verifySessionValue } from "./session";
 import { addDays, formatZonedDateTime, isDispatchTime, zonedToday } from "./time";
-import { reportSchema } from "./validation";
+import { isSameReport, reportSchema } from "./validation";
 
 describe("escapeHtml", () => {
   it("экранирует спецсимволы HTML", () => {
@@ -62,6 +62,18 @@ describe("reportSchema", () => {
   });
   it("обязательное поле", () => {
     expect(reportSchema.safeParse({ token: "x".repeat(43), doneToday: " ", problems: "" }).success).toBe(false);
+  });
+});
+
+describe("isSameReport", () => {
+  const prev = { doneToday: "done", problems: null };
+  it("тот же текст — без изменений (null и пустая строка равны)", () => {
+    expect(isSameReport(prev, { doneToday: "done", problems: null })).toBe(true);
+    expect(isSameReport({ doneToday: "done", problems: "" }, prev)).toBe(true);
+  });
+  it("изменилось любое поле — есть изменения", () => {
+    expect(isSameReport(prev, { doneToday: "done!", problems: null })).toBe(false);
+    expect(isSameReport(prev, { doneToday: "done", problems: "issue" })).toBe(false);
   });
 });
 

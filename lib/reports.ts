@@ -5,6 +5,7 @@ import { reportLinks, reporters, reports, type Report } from "@/db/schema";
 import { reportMessage } from "./messages";
 import { sendAlert, sendMessage } from "./telegram";
 import { formatZonedDateTime, zonedToday } from "./time";
+import { isSameReport } from "./validation";
 
 const MAX_TG_ATTEMPTS = 5;
 
@@ -65,7 +66,12 @@ export async function getLinkContext(token: string): Promise<LinkContext | null>
 export async function saveReport(
   ctx: LinkContext,
   input: { doneToday: string; problems: string | null },
-): Promise<{ report: Report; delivered: boolean }> {
+): Promise<{ report: Report; delivered: boolean; unchanged: boolean }> {
+  // Текст не изменился — ничего не пишем и не шлём повторно в Telegram
+  if (ctx.report && isSameReport(ctx.report, input)) {
+    return { report: ctx.report, delivered: ctx.report.tgStatus === "sent", unchanged: true };
+  }
+
   const isUpdate = ctx.report !== null;
 
   const [report] = await db
@@ -89,7 +95,7 @@ export async function saveReport(
     .returning();
 
   const delivered = await deliverReport(report, ctx.reporterName, isUpdate);
-  return { report, delivered };
+  return { report, delivered, unchanged: false };
 }
 
 // Отправка одного отчёта в чат отчётов + фиксация статуса в БД

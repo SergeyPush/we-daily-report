@@ -22,8 +22,10 @@ export function ReportForm({ token, initial, isEdit }: Props) {
   if (state.status === "success" && !editing) {
     return (
       <div className="rounded-xl border border-accent/30 bg-accent-soft p-5">
-        <p className="text-lg font-semibold text-accent">Дякуємо! Звіт надіслано ✓</p>
-        {!state.delivered && (
+        <p className="text-lg font-semibold text-accent">
+          {state.unchanged ? "Змін немає — звіт залишився без змін" : "Дякуємо! Звіт надіслано ✓"}
+        </p>
+        {!state.delivered && !state.unchanged && (
           <p className="mt-2 text-sm text-muted">
             Звіт збережено, але Telegram зараз недоступний. Ми надішлемо його автоматично.
           </p>

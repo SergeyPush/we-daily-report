@@ -10,6 +10,8 @@ export type ReportFormState = {
   // Возвращаем введённое, чтобы не потерять текст при ошибке
   values?: { doneToday: string; problems: string };
   delivered?: boolean;
+  // Правка без изменений текста: повторно в Telegram не отправляли
+  unchanged?: boolean;
 };
 
 // Server Action формы отчёта (замена n8n Form Trigger + Telegram)
@@ -38,13 +40,14 @@ export async function submitReport(_prev: ReportFormState, formData: FormData): 
   if (!ctx.editable) return { status: "error", message: "Звіт за цей день уже не можна змінити", values };
 
   try {
-    const { delivered } = await saveReport(ctx, {
+    const { delivered, unchanged } = await saveReport(ctx, {
       doneToday: parsed.data.doneToday,
       problems: parsed.data.problems,
     });
     return {
       status: "success",
       delivered,
+      unchanged,
       values: { doneToday: parsed.data.doneToday, problems: parsed.data.problems ?? "" },
     };
   } catch (err) {

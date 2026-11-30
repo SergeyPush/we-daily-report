@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { getLinkContext } from "@/lib/reports";
 import { ReportForm } from "./ReportForm";
 
@@ -18,6 +19,8 @@ export default function ReportPage({ params }: PageProps<"/r/[token]">) {
 
 async function ReportContent({ params }: { params: PageProps<"/r/[token]">["params"] }) {
   const { token } = await params;
+  // Проверка срока ссылки и «сегодня» зависят от текущего времени — только при запросе
+  await connection();
   const ctx = await getLinkContext(token);
 
   if (!ctx) {

@@ -1,36 +1,43 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# daily-report
 
-## Getting Started
+Ежедневные отчёты WisExpert. Заменяет n8n-воркфлоу **Link creator** и **Wisexpert Daily Report Form**.
+Подробности: [PLAN.md](PLAN.md), [TECH_SPEC.md](TECH_SPEC.md).
 
-First, run the development server:
+## Как работает
+
+1. Пн–пт в 17:00 (Kyiv) Vercel Schedules вызывает `/api/cron/dispatch-links`. Каждый активный сотрудник получает персональную ссылку `/r/<token>`, ссылки уходят в TG-группу.
+2. Сотрудник открывает ссылку и заполняет форму. Отчёт сохраняется в Neon и отправляется в чат отчётов.
+3. Если Telegram был недоступен, `/api/cron/retry-failed` дошлёт отчёт (каждые 15 мин).
+4. `/admin`: отчёты за день, кто не сдал, ручная рассылка, список сотрудников.
+
+## Запуск локально
 
 ```bash
+cp .env.example .env     # заполнить значения
+npm i
+npm run db:migrate       # создаст таблицы + 4 сотрудника из n8n
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Проверить рассылку локально (`force` нет, сработает только в 17:xx пн–пт; иначе — кнопка в /admin):
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+curl -H "Authorization: Bearer $CRON_SECRET" http://localhost:3000/api/cron/dispatch-links
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Скрипты
 
-## Learn More
+| Команда | Что делает |
+|---|---|
+| `npm run dev` / `build` | Next.js |
+| `npm test` | Vitest (unit) |
+| `npm run typecheck` | генерация типов роутов + tsc |
+| `npm run db:generate` | новая миграция из `db/schema.ts` |
+| `npm run db:migrate` | применить миграции к `DATABASE_URL` |
 
-To learn more about Next.js, take a look at the following resources:
+## Деплой (Vercel)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. `vercel link` → проект `we-daily-report` (домен `we-daily-report.vercel.app`).
+2. Добавить env из `.env.example` (`vercel env add …`) для Production.
+3. `npm run db:migrate` против production-базы Neon.
+4. Деплой. Расписания из `vercel.json` активируются в production автоматически.

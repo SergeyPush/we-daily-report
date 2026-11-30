@@ -1,0 +1,17 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "schedules": {
+    "dispatch-links": {
+      "schedule": "0 17 * * 1-5",
+      "timezone": "Europe/Kyiv",
+      "path": "/api/cron/dispatch-links",
+      "requestMethod": "GET"
+    },
+    "retry-failed": {
+      "schedule": "*/15 * * * *",
+      "path": "/api/cron/retry-failed",
+      "requestMethod": "GET"
+    }
+  }
+}

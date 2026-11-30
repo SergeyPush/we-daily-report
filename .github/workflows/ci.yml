@@ -1,0 +1,42 @@
+# CI: линтер, типы, тесты и сборка на каждый PR и push в main.
+# Деплой делает Vercel (Git-интеграция), здесь только проверки.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Новый push в ту же ветку отменяет предыдущий прогон
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      # next typegen генерирует типы роутов (PageProps), затем tsc
+      - name: Typecheck
+        run: npm run typecheck
+
+      # Тесты не ходят во внешние сервисы: Postgres в памяти (PGlite), Telegram замокан
+      - name: Test
+        run: npm test
+
+      # Сборка без секретов: драйвер Neon подключается только при первом запросе
+      - name: Build
+        run: npm run build

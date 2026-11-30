@@ -35,8 +35,8 @@ export function ReportForm({ token, initial, isEdit }: Props) {
             Редагувати
           </button>
         ) : (
-          // Опоздавший отчёт за прошлый день: править уже нельзя
-          <p className="mt-2 text-sm text-muted">Звіт за минулий день — редагування закрито.</p>
+          // Опоздавший отчёт, сданный позже следующего дня: править уже нельзя
+          <p className="mt-2 text-sm text-muted">Термін редагування минув.</p>
         )}
       </div>
     );

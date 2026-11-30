@@ -49,7 +49,7 @@ async function ReportContent({ params }: { params: PageProps<"/r/[token]">["para
         {ctx.editable ? (
           <>
             {ctx.report && (
-              <p className="mb-4 text-sm text-muted">Звіт уже надіслано. Можна відредагувати до кінця дня.</p>
+              <p className="mb-4 text-sm text-muted">Звіт уже надіслано. Можна відредагувати до кінця наступного дня.</p>
             )}
             <ReportForm
               token={ctx.token}

@@ -50,8 +50,17 @@ describe("submitReport: можно ли редактировать после о
     expect(res).toMatchObject({ status: "success", canEdit: true });
   });
 
-  it("опоздавший отчёт за вчера — редактирование закрыто", async () => {
-    await addLink("late-token-1234", "2026-11-30");
+  it("отчёт за вчера — на следующий день ещё можно редактировать", async () => {
+    await addLink("yday-token-1234", "2026-11-30");
+    const res = await submitReport({ status: "idle" }, form("yday-token-1234"));
+    expect(res).toMatchObject({ status: "success", canEdit: true });
+
+    const edit = await submitReport({ status: "idle" }, form("yday-token-1234", "changed"));
+    expect(edit).toMatchObject({ status: "success", canEdit: true });
+  });
+
+  it("опоздавший отчёт за позавчера — редактирование закрыто", async () => {
+    await addLink("late-token-1234", "2026-11-29");
     const res = await submitReport({ status: "idle" }, form("late-token-1234"));
     expect(res).toMatchObject({ status: "success", canEdit: false });
 

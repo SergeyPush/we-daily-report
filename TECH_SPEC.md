@@ -145,7 +145,7 @@ CREATE TABLE dispatches (
 
 ## 6. Безопасность
 
-- Токены ссылок: `crypto.randomBytes(32).toString('base64url')`, срок жизни до `report_date + 2 дня`. Редактировать отчёт можно до 23:59 по Киеву в день отчёта.
+- Токены ссылок: `crypto.randomBytes(32).toString('base64url')`, срок жизни до `report_date + 2 дня`. Редактировать отчёт можно в день отчёта и на следующий день, до 23:59 по Киеву (`EDIT_GRACE_DAYS = 1`).
 - Имя и дата берутся из БД по токену, а не из query. Подмена невозможна.
 - Cron-роуты проверяют `CRON_SECRET`.
 - Админка: `ADMIN_PASSWORD` из env, сравнение через `timingSafeEqual`. Сессия хранится в cookie (`httpOnly`, `secure`, `sameSite=lax`), подписанной `SESSION_SECRET` (HMAC), TTL 30 дней.

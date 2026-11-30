@@ -4,7 +4,7 @@ import { db } from "@/db";
 import { reportLinks, reporters, reports, type Report } from "@/db/schema";
 import { reportMessage } from "./messages";
 import { sendAlert, sendMessage } from "./telegram";
-import { formatZonedDateTime, zonedToday } from "./time";
+import { addDays, formatZonedDateTime, zonedToday } from "./time";
 import { isSameReport } from "./validation";
 
 const MAX_TG_ATTEMPTS = 5;
@@ -19,9 +19,12 @@ export type LinkContext = {
   editable: boolean;
 };
 
-// Отправленный отчёт можно править только в свой день (по Киеву)
+// Сколько дней после даты отчёта его ещё можно редактировать (1 = только на следующий день)
+const EDIT_GRACE_DAYS = 1;
+
+// Отправленный отчёт можно править в свой день и на следующий (по Киеву)
 export function isEditableDay(reportDate: string, now = new Date()): boolean {
-  return zonedToday(now) <= reportDate;
+  return zonedToday(now) <= addDays(reportDate, EDIT_GRACE_DAYS);
 }
 
 /**

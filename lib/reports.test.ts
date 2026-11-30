@@ -17,6 +17,7 @@ const db = appDb as unknown as TestDb;
 const NOW = new Date("2026-12-01T16:00:00Z");
 const TODAY = "2026-12-01";
 const YESTERDAY = "2026-11-30";
+const DAY_BEFORE = "2026-11-29";
 const JULIA = 1; // id из сид-миграции
 
 // Ссылка для сотрудника на дату; по умолчанию живёт ещё 2 дня
@@ -70,9 +71,15 @@ describe("getLinkContext: правила доступа", () => {
     expect(await getLinkContext("t")).toMatchObject({ report: null, editable: true });
   });
 
-  it("вчера с отчётом — редактирование закрыто", async () => {
+  it("вчера с отчётом — на следующий день ещё можно редактировать", async () => {
     await addLink("t", YESTERDAY);
     await addReport(YESTERDAY);
+    expect(await getLinkContext("t")).toMatchObject({ editable: true });
+  });
+
+  it("позавчера с отчётом — редактирование закрыто", async () => {
+    await addLink("t", DAY_BEFORE);
+    await addReport(DAY_BEFORE);
     expect(await getLinkContext("t")).toMatchObject({ editable: false });
   });
 });

@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { FIELD_MAX } from "@/lib/validation";
+import { FIELD_MAX } from "@/lib/constants";
 import { submitReport, type ReportFormState } from "./actions";
 
 type Props = {

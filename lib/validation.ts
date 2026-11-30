@@ -1,7 +1,5 @@
 import { z } from "zod";
-
-// Ограничение длины полей: итоговое сообщение должно влезть в лимит Telegram (4096)
-export const FIELD_MAX = 3000;
+import { FIELD_MAX } from "./constants";
 
 export const reportSchema = z.object({
   token: z.string().min(10).max(100),

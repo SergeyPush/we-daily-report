@@ -37,7 +37,7 @@ curl -H "Authorization: Bearer $CRON_SECRET" http://localhost:3000/api/cron/disp
 
 ## Деплой (Vercel)
 
-1. `vercel link` → проект `daily-report` (домен `daily-report.vercel.app`).
+1. `vercel link` → проект `we-daily-report` (домен `we-daily-report.vercel.app`).
 2. Добавить env из `.env.example` (`vercel env add …`) для Production.
 3. `npm run db:migrate` против production-базы Neon.
 4. Деплой. Расписания из `vercel.json` активируются в production автоматически.

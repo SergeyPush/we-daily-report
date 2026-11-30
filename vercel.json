@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
   "schedules": {
     "dispatch-links": {
       "schedule": "0 17 * * 1-5",
